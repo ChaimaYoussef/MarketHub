@@ -9,6 +9,7 @@ import OrdersPage from '../pages/Orders/OrdersPage';
 import RentalsPage from '../pages/Rentals/RentalsPage';
 import DashboardPage from '../pages/Dashboard/DashboardPage';
 import AdminPage from '../pages/Admin/AdminPage';
+import ProtectedRoute from './ProtectedRoute';
 
 export default function AppRoutes() {
   return (
@@ -19,10 +20,31 @@ export default function AppRoutes() {
       <Route path="/products" element={<ProductsPage />} />
       <Route path="/shops" element={<ShopsPage />} />
       <Route path="/cart" element={<CartPage />} />
-      <Route path="/orders" element={<OrdersPage />} />
       <Route path="/rentals" element={<RentalsPage />} />
-      <Route path="/dashboard" element={<DashboardPage />} />
-      <Route path="/admin" element={<AdminPage />} />
+      <Route
+        path="/orders"
+        element={
+          <ProtectedRoute allowedRoles={['BUYER', 'SELLER', 'ADMIN']}>
+            <OrdersPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/dashboard"
+        element={
+          <ProtectedRoute>
+            <DashboardPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/admin"
+        element={
+          <ProtectedRoute allowedRoles={['ADMIN']}>
+            <AdminPage />
+          </ProtectedRoute>
+        }
+      />
     </Routes>
   );
 }
