@@ -1,0 +1,65 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: markethub-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-markethub}
+      POSTGRES_USER: ${POSTGRES_USER:-markethub_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-markethub_dev_password}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-markethub_user} -d ${POSTGRES_DB:-markethub}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - markethub-network
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: markethub-backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-dev}
+      SERVER_PORT: 8080
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-markethub}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-markethub_user}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-markethub_dev_password}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:5173,http://localhost:3000}
+    ports:
+      - "${BACKEND_PORT:-8080}:8080"
+    networks:
+      - markethub-network
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: markethub-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    environment:
+      VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:8080/api/v1}
+    ports:
+      - "${FRONTEND_PORT:-5173}:80"
+    networks:
+      - markethub-network
+
+volumes:
+  postgres_data:
+    driver: local
+
+networks:
+  markethub-network:
+    driver: bridge

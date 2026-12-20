@@ -1,0 +1,28 @@
+import { Routes, Route } from 'react-router-dom';
+import HomePage from '../pages/Home/HomePage';
+import LoginPage from '../pages/Auth/LoginPage';
+import RegisterPage from '../pages/Auth/RegisterPage';
+import ProductsPage from '../pages/Products/ProductsPage';
+import ShopsPage from '../pages/Shops/ShopsPage';
+import CartPage from '../pages/Cart/CartPage';
+import OrdersPage from '../pages/Orders/OrdersPage';
+import RentalsPage from '../pages/Rentals/RentalsPage';
+import DashboardPage from '../pages/Dashboard/DashboardPage';
+import AdminPage from '../pages/Admin/AdminPage';
+
+export default function AppRoutes() {
+  return (
+    <Routes>
+      <Route path="/" element={<HomePage />} />
+      <Route path="/login" element={<LoginPage />} />
+      <Route path="/register" element={<RegisterPage />} />
+      <Route path="/products" element={<ProductsPage />} />
+      <Route path="/shops" element={<ShopsPage />} />
+      <Route path="/cart" element={<CartPage />} />
+      <Route path="/orders" element={<OrdersPage />} />
+      <Route path="/rentals" element={<RentalsPage />} />
+      <Route path="/dashboard" element={<DashboardPage />} />
+      <Route path="/admin" element={<AdminPage />} />
+    </Routes>
+  );
+}
