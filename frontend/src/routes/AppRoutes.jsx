@@ -3,6 +3,7 @@ import HomePage from '../pages/Home/HomePage';
 import LoginPage from '../pages/Auth/LoginPage';
 import RegisterPage from '../pages/Auth/RegisterPage';
 import ProductsPage from '../pages/Products/ProductsPage';
+import ProductDetailPage from '../pages/Products/ProductDetailPage';
 import ShopsPage from '../pages/Shops/ShopsPage';
 import CartPage from '../pages/Cart/CartPage';
 import OrdersPage from '../pages/Orders/OrdersPage';
@@ -18,6 +19,7 @@ export default function AppRoutes() {
       <Route path="/login" element={<LoginPage />} />
       <Route path="/register" element={<RegisterPage />} />
       <Route path="/products" element={<ProductsPage />} />
+      <Route path="/products/:id" element={<ProductDetailPage />} />
       <Route path="/shops" element={<ShopsPage />} />
       <Route path="/cart" element={<CartPage />} />
       <Route path="/rentals" element={<RentalsPage />} />
