@@ -1,14 +1,34 @@
 import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { productService } from '../../services/productService';
 import { useCart } from '../../context/CartContext';
+import { useAuth } from '../../context/AuthContext';
 
 export default function ProductDetailPage() {
   const { id } = useParams();
+  const navigate = useNavigate();
   const { addItem } = useCart();
+  const { isAuthenticated } = useAuth();
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [cartMessage, setCartMessage] = useState('');
+  const [cartError, setCartError] = useState('');
+
+  const handleAddToCart = async () => {
+    setCartMessage('');
+    setCartError('');
+    if (!isAuthenticated) {
+      navigate('/login');
+      return;
+    }
+    try {
+      await addItem(product.id, 1);
+      setCartMessage('Added to your shopping cart.');
+    } catch (err) {
+      setCartError(err.response?.data?.message || 'Unable to add item to cart.');
+    }
+  };
 
   useEffect(() => {
     productService
@@ -47,11 +67,14 @@ export default function ProductDetailPage() {
           <span className="price" style={{ fontSize: '1.5rem' }}>&euro;{Number(product.price).toFixed(2)}</span>
           <button
             className="btn btn-primary"
-            onClick={() => addItem({ ...product, price: Number(product.price) })}
+            onClick={handleAddToCart}
+            disabled={product.stockQuantity < 1}
           >
-            Add to cart
+            {product.stockQuantity < 1 ? 'Out of stock' : 'Add to cart'}
           </button>
         </div>
+        {cartMessage && <p style={{ color: '#166534', marginTop: '0.75rem' }}>{cartMessage}</p>}
+        {cartError && <p style={{ color: '#991b1b', marginTop: '0.75rem' }}>{cartError}</p>}
       </div>
     </section>
   );

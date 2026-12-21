@@ -99,26 +99,35 @@ CREATE TABLE IF NOT EXISTS cart_items (
 -- =============================================================================
 
 CREATE TABLE IF NOT EXISTS orders (
-    id              BIGSERIAL PRIMARY KEY,
-    buyer_id        BIGINT NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
-    order_number    VARCHAR(50) NOT NULL UNIQUE,
-    status          VARCHAR(30) NOT NULL DEFAULT 'PENDING',
-    total_amount    NUMERIC(12, 2) NOT NULL CHECK (total_amount >= 0),
-    shipping_address TEXT,
-    created_at      TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    updated_at      TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    id                      BIGSERIAL PRIMARY KEY,
+    buyer_id                BIGINT NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
+    order_number            VARCHAR(50) NOT NULL UNIQUE,
+    status                  VARCHAR(30) NOT NULL DEFAULT 'PENDING_PAYMENT',
+    total_amount            NUMERIC(12, 2) NOT NULL CHECK (total_amount >= 0),
+    currency                VARCHAR(3) NOT NULL DEFAULT 'EUR',
+    shipping_address        TEXT,
+    external_payment_id     VARCHAR(150) UNIQUE,
+    payment_failure_reason  VARCHAR(500),
+    cancellation_reason     VARCHAR(500),
+    paid_at                 TIMESTAMPTZ,
+    cancelled_at            TIMESTAMPTZ,
+    created_at              TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at              TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     CONSTRAINT chk_order_status CHECK (
-        status IN ('PENDING', 'CONFIRMED', 'PAID', 'SHIPPED', 'DELIVERED', 'CANCELLED', 'REFUNDED')
+        status IN ('PENDING_PAYMENT', 'PAID', 'CANCELLED')
     )
 );
 
 CREATE TABLE IF NOT EXISTS order_items (
-    id          BIGSERIAL PRIMARY KEY,
-    order_id    BIGINT NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
-    product_id  BIGINT NOT NULL REFERENCES products(id) ON DELETE RESTRICT,
-    quantity    INTEGER NOT NULL CHECK (quantity > 0),
-    unit_price  NUMERIC(12, 2) NOT NULL CHECK (unit_price >= 0),
-    subtotal    NUMERIC(12, 2) NOT NULL CHECK (subtotal >= 0)
+    id              BIGSERIAL PRIMARY KEY,
+    order_id        BIGINT NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
+    product_id      BIGINT NOT NULL REFERENCES products(id) ON DELETE RESTRICT,
+    shop_id         BIGINT NOT NULL REFERENCES shops(id) ON DELETE RESTRICT,
+    product_title   VARCHAR(200) NOT NULL,
+    shop_name       VARCHAR(150) NOT NULL,
+    quantity        INTEGER NOT NULL CHECK (quantity > 0),
+    unit_price      NUMERIC(12, 2) NOT NULL CHECK (unit_price >= 0),
+    subtotal        NUMERIC(12, 2) NOT NULL CHECK (subtotal >= 0)
 );
 
 CREATE TABLE IF NOT EXISTS payments (
@@ -218,7 +227,11 @@ ON CONFLICT (name) DO NOTHING;
 -- Helpful indexes
 CREATE INDEX IF NOT EXISTS idx_products_shop_id ON products(shop_id);
 CREATE INDEX IF NOT EXISTS idx_products_category_id ON products(category_id);
+CREATE INDEX IF NOT EXISTS idx_cart_items_cart_id ON cart_items(cart_id);
 CREATE INDEX IF NOT EXISTS idx_orders_buyer_id ON orders(buyer_id);
+CREATE INDEX IF NOT EXISTS idx_orders_status ON orders(status);
+CREATE INDEX IF NOT EXISTS idx_order_items_order_id ON order_items(order_id);
+CREATE INDEX IF NOT EXISTS idx_order_items_shop_id ON order_items(shop_id);
 CREATE INDEX IF NOT EXISTS idx_rental_items_owner_id ON rental_items(owner_id);
 CREATE INDEX IF NOT EXISTS idx_reservations_rental_item_id ON reservations(rental_item_id);
 CREATE INDEX IF NOT EXISTS idx_reservations_renter_id ON reservations(renter_id);

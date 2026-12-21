@@ -3,10 +3,11 @@ FROM maven:3.9-eclipse-temurin-21 AS build
 WORKDIR /app
 
 COPY pom.xml .
-RUN mvn dependency:go-offline -B
-
 COPY src ./src
-RUN mvn package -DskipTests -B
+RUN --mount=type=cache,target=/root/.m2 \
+    mvn package -DskipTests -B \
+    -Djava.net.preferIPv4Stack=true \
+    -Dmaven.wagon.http.retryHandler.count=5
 
 # Stage 2: Minimal runtime image
 FROM eclipse-temurin:21-jre-alpine

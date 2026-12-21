@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { productService } from '../../services/productService';
 import { categoryService } from '../../services/categoryService';
 import { useCart } from '../../context/CartContext';
+import { useAuth } from '../../context/AuthContext';
 
 export default function ProductsPage() {
   const { addItem } = useCart();
+  const { isAuthenticated } = useAuth();
+  const navigate = useNavigate();
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
   const [keyword, setKeyword] = useState('');
@@ -14,6 +17,22 @@ export default function ProductsPage() {
   const [maxPrice, setMaxPrice] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [feedback, setFeedback] = useState('');
+
+  const handleAddToCart = async (productId) => {
+    setError('');
+    setFeedback('');
+    if (!isAuthenticated) {
+      navigate('/login');
+      return;
+    }
+    try {
+      await addItem(productId, 1);
+      setFeedback('Product added to your cart.');
+    } catch (err) {
+      setError(err.response?.data?.message || 'Unable to add product to cart.');
+    }
+  };
 
   const loadProducts = async (params = {}) => {
     setLoading(true);
@@ -98,6 +117,7 @@ export default function ProductsPage() {
       </form>
 
       {loading && <p className="card-meta">Loading products...</p>}
+      {feedback && <p style={{ color: '#166534', marginBottom: '1rem' }}>{feedback}</p>}
       {error && <p style={{ color: '#991b1b', marginBottom: '1rem' }}>{error}</p>}
 
       {!loading && !error && products.length === 0 && (
@@ -118,9 +138,10 @@ export default function ProductsPage() {
                 <span className="price">&euro;{Number(product.price).toFixed(2)}</span>
                 <button
                   className="btn btn-primary"
-                  onClick={() => addItem({ ...product, price: Number(product.price) })}
+                  onClick={() => handleAddToCart(product.id)}
+                  disabled={product.stockQuantity < 1}
                 >
-                  Add to cart
+                  {product.stockQuantity < 1 ? 'Out of stock' : 'Add to cart'}
                 </button>
               </div>
             </div>

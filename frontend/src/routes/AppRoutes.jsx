@@ -7,6 +7,8 @@ import ProductDetailPage from '../pages/Products/ProductDetailPage';
 import ShopsPage from '../pages/Shops/ShopsPage';
 import CartPage from '../pages/Cart/CartPage';
 import OrdersPage from '../pages/Orders/OrdersPage';
+import OrderDetailPage from '../pages/Orders/OrderDetailPage';
+import OrderConfirmationPage from '../pages/Orders/OrderConfirmationPage';
 import RentalsPage from '../pages/Rentals/RentalsPage';
 import DashboardPage from '../pages/Dashboard/DashboardPage';
 import AdminPage from '../pages/Admin/AdminPage';
@@ -28,6 +30,22 @@ export default function AppRoutes() {
         element={
           <ProtectedRoute allowedRoles={['BUYER', 'SELLER', 'ADMIN']}>
             <OrdersPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/orders/:id"
+        element={
+          <ProtectedRoute allowedRoles={['BUYER', 'SELLER', 'ADMIN']}>
+            <OrderDetailPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/orders/:id/confirmation"
+        element={
+          <ProtectedRoute allowedRoles={['BUYER', 'SELLER', 'ADMIN']}>
+            <OrderConfirmationPage />
           </ProtectedRoute>
         }
       />

@@ -15,7 +15,7 @@ export default function Navbar() {
   return (
     <>
       <div className="demo-banner">
-        Preview Mode — Catalog displays demonstration data while authentication connects to `/api/v1/auth`.
+        Preview Mode — Homepage displays demonstration data while Auth, Marketplace, Cart, and Orders use the live REST API.
       </div>
       <header className="navbar">
         <div className="container navbar-inner">
